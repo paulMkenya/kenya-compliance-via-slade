@@ -176,10 +176,9 @@ def process_bulk_invoice_submission(
 def bulk_invoice_callback():
     data = frappe.request.get_json()
 
-    frappe.log_error(
-        title="Bulk Invoice Callback",
-        message=frappe.as_json(data),
-    )
+    # every successful KRA signature arrives here: keep a record in logs/etims_callbacks.log,
+    # not in Error Log (sheffa logged 13 "errors" a day that were all successes)
+    frappe.logger("etims_callbacks", allow_site=True, file_count=10).info(frappe.as_json(data))
 
     payload = data.get("data", {})
     ref_number = payload.get("reference_number")
